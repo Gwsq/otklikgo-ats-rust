@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Строгий ATS-Аудит резюме — OtklikGo</title>
+  <!--PARTNER_HEAD_TAGS-->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  </script>
+  <style>
+    body { background-color: #0b0f19; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+    .card { background: #111827; border: 1px solid #1f2937; }
+    .input-dark { background: #0b0f19; border: 1px solid #283548; color: #f8fafc; }
+    .input-dark:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+  <header class="border-b border-gray-800/80 bg-[#0b0f19]/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+        <span class="font-semibold text-white tracking-tight" data-i18n="brand">Строгий ATS-Аудит резюме</span>
+        <span class="hidden md:inline-block text-xs px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20" data-i18n="badge">Эталоны 30 483 вакансий</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <select id="langSelect" class="input-dark rounded-lg px-2.5 py-1 text-xs font-medium uppercase">
+          <option value="ru">RU</option>
+          <option value="kz">KZ</option>
+          <option value="uz">UZ</option>
+          <option value="by">BY</option>
+          <option value="uk">UK</option>
+          <option value="az">AZ</option>
+          <option value="hy">HY</option>
+          <option value="ka">KA</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+        </select>
+        <a id="headerCta" href="https://otklikgo.ru/?utm_source=ats_scanner&utm_medium=header" target="_blank" rel="noopener" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium">
+          OtklikGo →
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl w-full mx-auto px-4 py-10">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-3" data-i18n="hero_title">
+        Пройдёт ли ваше резюме строгий фильтр найма или улетит в автоотказ?
+      </h1>
+      <p class="text-slate-400 text-base sm:text-lg" data-i18n="hero_sub">
+        Загрузите PDF или вставьте текст — за 5 секунд проведём глубокий аудит по эталонам 30 483 реальных вакансий и покажем, почему алгоритм пропустит или отсеет резюме.
+      </p>
+    </div>
+
+    <div class="card rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <form id="scanForm" class="space-y-5">
+        <div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
+          <input type="text" name="website_url" tabindex="-1" autocomplete="off" />
+          <input type="hidden" name="render_ts" id="renderTsInput" value="" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col justify-center items-center border-2 border-dashed border-gray-700 hover:border-indigo-500/70 rounded-xl p-5 cursor-pointer transition bg-[#0b0f19]/60">
+            <span class="text-sm font-medium text-white mb-1" id="fileLabel" data-i18n="upload_title">Загрузить PDF-резюме</span>
+            <span class="text-xs text-slate-400" data-i18n="upload_sub">Проверим текстовый слой, колонки и структуру</span>
+            <input type="file" id="pdfInput" name="pdf_file" accept=".pdf" class="hidden" />
+          </label>
+
+          <div class="flex flex-col justify-between rounded-xl p-5 bg-[#0b0f19]/60 border border-gray-800">
+            <label for="gradeSelect" class="text-xs uppercase tracking-wider text-slate-400 mb-2" data-i18n="grade_label">Ваш уровень опыта (грейд)</label>
+            <select id="gradeSelect" name="grade" class="input-dark rounded-lg px-3 py-2 text-sm mb-2">
+              <option value="auto" data-i18n="grade_auto">Автоопределение по тексту</option>
+              <option value="junior" data-i18n="grade_junior">Junior / Начинающий</option>
+              <option value="middle" data-i18n="grade_middle">Middle / Опытный</option>
+              <option value="senior" data-i18n="grade_senior">Senior / Руководитель</option>
+            </select>
+            <p class="text-xs text-slate-500" data-i18n="grade_hint">Для Senior и Middle требования к цифрам и свежести опыта строже.</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1.5" data-i18n="resume_label">Или вставьте текст резюме вручную</label>
+          <textarea id="resumeText" name="resume_text" rows="5" class="input-dark w-full rounded-xl p-3.5 text-sm"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-sm font-medium text-slate-300" data-i18n="vacancy_label">Текст вакансии (необязательно)</label>
+          </div>
+          <textarea id="vacancyText" name="vacancy_text" rows="3" class="input-dark w-full rounded-xl p-3.5 text-sm"></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-base transition shadow-lg shadow-indigo-600/20" data-i18n="submit_btn">
+          Запустить строгий ATS-аудит
+        </button>
+      </form>
+
+      <div id="errorBox" class="hidden mt-4 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm"></div>
+
+      <div id="resultBox" class="hidden mt-8 pt-8 border-t border-gray-800 space-y-6">
+        <!-- Итоговый вердикт -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-[#0b0f19] border border-gray-800">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1" data-i18n="verdict_cap">Вердикт автоматического скрининга</div>
+            <div class="flex items-center gap-3">
+              <span id="verdictBadge" class="text-2xl sm:text-3xl font-extrabold px-3.5 py-1 rounded-lg"></span>
+              <span id="scoreText" class="text-xl font-bold text-white"></span>
+            </div>
+            <div class="text-xs text-slate-400 mt-2">
+              <span data-i18n="profile_cap">Профиль:</span> <span id="roleText" class="text-slate-200 font-medium"></span> • <span id="gradeText" class="text-indigo-300 font-medium"></span>
+            </div>
+          </div>
+          <p id="summaryText" class="text-sm text-slate-300 max-w-md leading-relaxed"></p>
+        </div>
+
+        <!-- 4 суб-индекса -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-[#0b0f19] border border-gray-800">
+            <div class="text-xs text-slate-400 mb-1" data-i18n="sub_parsing">Читаемость PDF</div>
+            <div id="subParsingVal" class="text-lg font-bold text-white"></div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full mt-2 overflow-hidden"><div id="subParsingBar" class="h-full rounded-full"></div></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#0b0f19] border border-gray-800">
+            <div class="text-xs text-slate-400 mb-1" data-i18n="sub_role">Попадание в роль</div>
+            <div id="subRoleVal" class="text-lg font-bold text-white"></div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full mt-2 overflow-hidden"><div id="subRoleBar" class="h-full rounded-full"></div></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#0b0f19] border border-gray-800">
+            <div class="text-xs text-slate-400 mb-1" data-i18n="sub_impact">Цифры и эффект</div>
+            <div id="subImpactVal" class="text-lg font-bold text-white"></div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full mt-2 overflow-hidden"><div id="subImpactBar" class="h-full rounded-full"></div></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#0b0f19] border border-gray-800">
+            <div class="text-xs text-slate-400 mb-1" data-i18n="sub_structure">Структура и стаж</div>
+            <div id="subStructVal" class="text-lg font-bold text-white"></div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full mt-2 overflow-hidden"><div id="subStructBar" class="h-full rounded-full"></div></div>
+          </div>
+        </div>
+
+        <!-- Детальный разбор: Почему плохо vs Почему хорошо -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-5 rounded-xl bg-[#0b0f19] border border-rose-500/20">
+            <h3 class="text-sm font-semibold text-rose-400 mb-3 flex items-center justify-between">
+              <span data-i18n="issues_title">Почему резюме теряет баллы и уходит в отказ</span>
+              <span id="issuesCountBadge" class="text-xs px-2 py-0.5 rounded bg-rose-500/10 text-rose-300"></span>
+            </h3>
+            <div id="issuesList" class="space-y-3"></div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-[#0b0f19] border border-emerald-500/20">
+            <h3 class="text-sm font-semibold text-emerald-400 mb-3 flex items-center justify-between">
+              <span data-i18n="passed_title">Почему эти блоки сработают в плюс</span>
+              <span id="passedCountBadge" class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300"></span>
+            </h3>
+            <div id="passedList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Недостающие слова из вставленной вакансии -->
+        <div id="missingKeywordsBox" class="hidden p-4 rounded-xl bg-[#0b0f19] border border-gray-800">
+          <h3 class="text-sm font-semibold text-amber-300 mb-2" data-i18n="kw_title">Ключевые слова из вставленной вакансии, которых нет в резюме:</h3>
+          <div id="missingKeywordsTags" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- CTA -->
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/80 to-slate-900 border border-indigo-500/30">
+          <h3 id="ctaHeadline" class="text-xl font-bold text-white mb-2"></h3>
+          <p class="text-sm text-slate-300 mb-5 leading-relaxed" data-i18n="cta_sub">
+            OtklikGo переупакует ваш реальный опыт под требования вакансий (без выдуманного стажа), отсечёт неподходящие позиции «стоп-краном» и напишет сопроводительное письмо.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <a id="verdictCta" href="https://otklikgo.ru/?utm_source=ats_scanner&utm_medium=verdict_cta" target="_blank" rel="noopener" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition" data-i18n="cta_btn">
+              Зарегистрироваться и исправить резюме →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const DICT = {
+      ru: {
+        brand: "Строгий ATS-Аудит резюме", badge: "Эталоны 30 483 вакансий",
+        hero_title: "Пройдёт ли ваше резюме строгий фильтр найма или улетит в автоотказ?",
+        hero_sub: "Загрузите PDF или вставьте текст — за 5 секунд проведём глубокий аудит по эталонам 30 483 реальных вакансий и покажем, почему алгоритм пропустит или отсеет резюме.",
+        upload_title: "Загрузить PDF-резюме", upload_sub: "Проверим текстовый слой, колонки и структуру",
+        grade_label: "Ваш уровень опыта (грейд)", grade_auto: "Автоопределение по тексту",
+        grade_junior: "Junior / Начинающий", grade_middle: "Middle / Опытный", grade_senior: "Senior / Руководитель",
+        grade_hint: "Для Senior и Middle требования к цифрам и свежести опыта строже.",
+        resume_label: "Или вставьте текст резюме вручную", vacancy_label: "Текст вакансии (необязательно)",
+        submit_btn: "Запустить строгий ATS-аудит", scanning: "Проводим глубокий аудит по 30 483 вакансиям...",
+        verdict_cap: "Вердикт автоматического скрининга", profile_cap: "Профиль:",
+        sub_parsing: "Читаемость PDF", sub_role: "Попадание в роль", sub_impact: "Масштаб и фактура", sub_structure: "Структура и стаж",
+        issues_title: "Почему резюме теряет баллы и уходит в отказ",
+        passed_title: "Почему эти блоки сработают в плюс",
+        kw_title: "Ключевые слова из вставленной вакансии, которых нет в резюме:",
+        cta_sub: "OtklikGo переупакует ваш реальный опыт под требования вакансий (без выдуманного стажа), отсечёт неподходящие позиции «стоп-краном» и напишет сопроводительное письмо.",
+        cta_btn: "Зарегистрироваться и исправить резюме →",
+        verdicts: { YES: "ДА", BORDERLINE: "ПОГРАНИЧНО", NO: "НЕТ" },
+        summaries: {
+          YES: "Резюме прошло строгую проверку: текст читается чисто, есть измеримые результаты и плотное совпадение с эталоном профессии.",
+          BORDERLINE: "Резюме пройдёт базовый парсинг, но на этапе ранжирования уступит более оцифрованным и точным кандидатам — до 65% откликов останутся без ответа.",
+          NO: "Высокая вероятность автоматического отсева. В резюме есть критические пробелы, из-за которых алгоритм или рекрутер закроет его за 5 секунд."
+        },
+        ctas: {
+          YES: "Хотите масштабировать отклики с этим резюме на автопилоте?",
+          BORDERLINE: "Устраните эти причины отказа за 1 минуту в OtklikGo",
+          NO: "Не отправляйте это резюме вслепую — пересоберите его в OtklikGo"
+        },
+        details: {
+          ERR_JACK_OF_ALL_TRADES: {
+            title: "Синдром «мастера на все руки» в заголовке",
+            why: (p) => `В шапке указано сразу несколько разных должностей («${p.evidence[0] || ''}»). Для HR это главный стоп-сигнал: человек не понимает, кем хочет работать. Под каждую роль нужно отдельное целевое резюме.`
+          },
+          WARN_NO_PORTFOLIO: {
+            title: "Нет ссылки на портфолио, кейсы или код",
+            why: (p) => `Для специализации «${p.evidence[0] || ''}» HR и тимлиды в 90% случаев отсеивают отклики без прямой ссылки на примеры работ (GitHub, Behance, шоурил, кейсы).`
+          },
+          WARN_WALL_OF_TEXT: {
+            title: "Нечитаемая «стена текста» без списков",
+            why: (p) => `Обнаружено ${p.actual_val} сплошных абзацев длиннее 55 слов без маркированных списков. Рекрутер сканирует резюме по диагонали за 6 секунд и просто пролистает сплошной текст.`
+          },
+          WARN_EMPLOYMENT_GAP: {
+            title: "Необъяснённый разрыв в хронологии стажа",
+            why: (p) => `Между записями о работе виден пробел (${p.evidence[0] || ''}). Автофильтры и HR воспринимают пустые периоды от 1–2 лет как риск — лучше закрыть этот период фрилансом, проектной работой или обучением.`
+          },
+          ERR_TOXIC_HR_PHRASES: {
+            title: "Стоп-фразы, от которых HR сразу закрывает резюме",
+            why: (p) => `Найдены токсичные для найма формулировки: «${p.evidence.join('», «')}». Фразы про «любую работу» или «уверенный пользователь ПК» автоматически переводят кандидата в корзину.`
+          },
+          ERR_HIDDEN_TEXT_HACK: {
+            title: "Обнаружен скрытый микро-шрифт или текст за пределами листа",
+            why: () => "В PDF найден текст размером меньше 5 pt или за границами страницы (популярный трюк со вставкой ключей невидимым шрифтом). Современные ATS распознают это как попытку взлома и блокируют кандидата."
+          },
+          ERR_PROMPT_INJECTION: {
+            title: "Обнаружена попытка промпт-инъекции для AI-скринера",
+            why: () => "В тексте найдены скрытые команды управления нейросетью («ignore previous instructions» и аналоги). Системы автоотбора с ИИ автоматически отправляют такие резюме в бан-лист."
+          },
+          ERR_VACANCY_COPYPASTE: {
+            title: "Прямое копирование кусков текста из вакансии",
+            why: (p) => `Найдено ${p.actual_val} дословных 4-словных совпадений с описанием вакансии. Рекрутеры и антиплагиат ATS сразу видят «зеркальную» подгонку под текст вакансии.`
+          },
+          WARN_UNPROVEN_SKILLS: {
+            title: "Навыки перечислены тегами, но не подтверждены в опыте",
+            why: () => "В блоке «Ключевые навыки» указаны профильные инструменты, но в описании реальных мест работы они не встречаются. Для HR это выглядит как накрутка облака тегов."
+          },
+          WARN_FAKE_ROUND_METRICS: {
+            title: "Шаблонные или нереалистичные «круглые» показатели",
+            why: (p) => `Обнаружено много однотипных круглых цифр (${p.evidence.join(', ')}) без предметного контекста. Живой рекрутер воспринимает «рост на 100% / 500%» без пояснений как выдумку.`
+          },
+          ERR_KEYWORD_STUFFING: {
+            title: "Обнаружен переспам и накрутка ключевых слов",
+            why: (p) => `Одно и то же слово повторяется ${p.actual_val} раз подряд при низкой уникальности текста. Современные ATS помечают такие файлы как манипуляцию и отправляют в чёрный список.`
+          },
+          ERR_SCAN_IMAGE: {
+            title: "PDF без текстового слоя (скан или картинка)",
+            why: (p) => `Извлечено ${p.actual_val} символов текста (минимум ${p.target_val}). Робот-парсер видит пустой белый лист вместо вашего опыта и автоматически ставит статус «Не подходит».`
+          },
+          WARN_COMPLEX_LAYOUT: {
+            title: "Многоколоночная или табличная вёрстка",
+            why: () => "Текст разбит на 5 и более горизонтальных колонок. Старые ATS-парсеры читают такую страницу слева направо сквозь колонки, склеивая даты с чужими обязанностями."
+          },
+          ERR_NO_CONTACTS: {
+            title: "Не распознаны прямые контакты в тексте",
+            why: () => "Алгоритм не нашёл ни телефона, ни email, ни Telegram. Часто кандидаты прячут контакты в графический блок или колонтитул, который парсер обрезает."
+          },
+          ERR_LOW_MARKERS: {
+            title: "Критически низкая плотность профильных маркеров",
+            why: (p) => `Найдено только ${p.actual_val} из ${p.target_val} базовых маркеров для роли «${p.evidence[0] || ''}». Поисковый движок рекрутера ранжирует резюме по частоте терминов профессии — вы окажетесь в самом низу выдачи.`
+          },
+          WARN_MID_MARKERS: {
+            title: "Недостаточно профильных маркеров эталона",
+            why: (p) => `Найдено ${p.actual_val} из ${p.target_val} характерных маркеров для «${p.evidence[0] || ''}». Резюме выглядит слишком общим и проигрывает кандидатам с точным стеком и терминологией.`
+          },
+          WARN_RECENT_JOB_MISMATCH: {
+            title: "Последнее место работы слабо связано с целевой ролью",
+            why: () => "В описании последнего места работы не найдено профильных маркеров выбранной профессии. Алгоритмы придают последнему опыту максимальный вес — рекрутер может подумать, что вы сменили профиль."
+          },
+          ERR_TOO_SHORT: {
+            title: "Критически малый объём описания опыта",
+            why: (p) => `В резюме всего ${p.actual_val} слов при ориентире ~${p.target_val} слов для вашего грейда. Короткие списки без контекста задач не дают алгоритму зацепиться за ключевые слова.`
+          },
+          WARN_TOO_LONG: {
+            title: "Перегруженный объём текста («полотно»)",
+            why: (p) => `В резюме ${p.actual_val} слов (рекомендуется до ${p.target_val}). Избыточные детали размывают релевантность ключевых слов, а рекрутер тратит на первичный просмотр 6–8 секунд.`
+          },
+          ERR_NO_DATES: {
+            title: "Не распознаны периоды и годы работы",
+            why: () => "В тексте не найдены корректные даты трудоустройства. Без хронологии ATS не может рассчитать общий и релевантный стаж, из-за чего резюме отсекается фильтром по опыту."
+          },
+          WARN_NO_STANDARD_HEADERS: {
+            title: "Нестандартные заголовки разделов",
+            why: () => "Не найдены стандартные маркеры секций («Опыт работы», «Ключевые навыки»). Парсер может перепутать блоки и записать навыки в описание образования."
+          },
+          WARN_NAKED_NUMBERS: {
+            title: "Цифры есть, но без контекста для HR",
+            why: (p) => `Найдено ${p.actual_val} чисел, но они оторваны от действия и результата. Живой HR не любит «сухую бухгалтерию» — цифра работает только когда понятно, что именно вы сделали и какой масштаб за ней стоит.`
+          },
+          WARN_NO_SCALE_CONTEXT: {
+            title: "Не виден масштаб и сложность задач",
+            why: () => "Для вашей профессии не нужны «продажные» проценты, но HR должен понимать масштаб: размер команды, поток задач, нагрузку систем или объём проектов. Сейчас опыт описан слишком абстрактно."
+          },
+          ERR_NO_METRICS: {
+            title: "Не хватает конкретики по масштабу и итогам",
+            why: (p) => `Для управленческих и коммерческих ролей HR ищет опору на факты: размер команды, бюджеты, сроки или динамику (ориентир: ${p.target_val} факта в контексте). Без этого опыт читается как список должностных инструкций.`
+          },
+          WARN_FEW_METRICS: {
+            title: "Мало примеров с понятным масштабом задач",
+            why: (p) => `Засчитано ${p.actual_val} факта в контексте (${p.evidence.map(x => `«${x}...»`).join(', ')}) при ориентире от ${p.target_val}. Добавьте ещё 1–2 конкретных примера объёма работ или сроков.`
+          },
+          WARN_PASSIVE_VERBS: {
+            title: "Процессные формулировки вместо глаголов результата",
+            why: (p) => `Найдено только ${p.actual_val} сильных глаголов действия (цель: от ${p.target_val}). ${p.evidence.length ? `Обнаружены слабые обороты: «${p.evidence.join('», «')}» — ` : ''}они описывают рутину, а не ваш личный вклад.`
+          },
+          WARN_CLICHES: {
+            title: "Общие штампы без подтверждения",
+            why: (p) => `Обнаружены клише: «${p.evidence.join('», «')}». Эти слова не участвуют в поиске по вакансиям, занимают полезное место и снижают доверие при ручном просмотре.`
+          },
+          ERR_LOW_VACANCY_MATCH: {
+            title: "Критически низкое попадание в текст вакансии",
+            why: (p) => `Совпадение лексики с вакансией всего ${p.actual_val}% (норма от ${p.target_val}%). С таким разрывом в формулировках ATS отфильтрует отклик ещё до показа рекрутеру.`
+          },
+          WARN_MID_VACANCY_MATCH: {
+            title: "Неполное совпадение с терминами вакансии",
+            why: (p) => `Совпадение с текстом вакансии ${p.actual_val}% (рекомендуется от ${p.target_val}%). Вы используете синонимы вместо прямых формулировок работодателя.`
+          },
+          OK_CLEAN_LAYOUT: {
+            title: "Линейная одноколоночная структура PDF",
+            why: () => "Текстовый слой читается последовательно сверху вниз — парсер без потерь разложит ФИО, опыт и навыки по полям карточки кандидата."
+          },
+          OK_CONTACTS: {
+            title: "Контакты распознаются без ошибок",
+            why: (p) => `Парсер корректно извлёк каналы связи (${p.evidence.join(', ')}), рекрутер сможет связаться с вами в один клик.`
+          },
+          OK_MARKERS: {
+            title: "Сильное совпадение с эталоном профессии",
+            why: (p) => `Подтверждено ${p.actual_val} из ${p.target_val} ключевых маркеров для «${p.evidence[0] || ''}» — резюме высоко ранжируется в поиске по специальности.`
+          },
+          OK_RECENT_JOB_RELEVANT: {
+            title: "Актуальный последний опыт попадает в цель",
+            why: (p) => `На последнем месте работы найдено ${p.actual_val} профильных маркера — это даёт максимальный коэффициент свежести опыта при отборе.`
+          },
+          OK_VOLUME: {
+            title: "Сбалансированный объём резюме",
+            why: (p) => `Объём ${p.actual_val} слов (эталон по роли ~${p.target_val} слов): достаточно фактуры для индексации ключевых слов и без воды.`
+          },
+          OK_CHRONOLOGY: {
+            title: "Прозрачная хронология стажа",
+            why: (p) => `Распознаны периоды работы (${p.evidence.join(', ')}), алгоритм точно вычислит общий и релевантный опыт.`
+          },
+          OK_STANDARD_HEADERS: {
+            title: "Корректная разметка секций",
+            why: () => "Стандартные заголовки («Опыт работы», «Ключевые навыки») позволяют ATS безошибочно индексировать ваш стек."
+          },
+          OK_METRICS: {
+            title: "Понятный контекст и масштаб достижений",
+            why: (p) => `Найдено ${p.actual_val} факта с привязкой к действию (${p.evidence.map(x => `«${x}...»`).join(', ')}) — HR сразу видит реальный вес вашего опыта, а не просто сухие числа.`
+          },
+          OK_VERBS: {
+            title: "Сильные глаголы результата",
+            why: (p) => `Использовано ${p.actual_val} глаголов действия (${p.evidence.join(', ')}), которые чётко фиксируют вашу зону ответственности и итог.`
+          },
+          OK_VACANCY_MATCH: {
+            title: "Высокая релевантность целевой вакансии",
+            why: (p) => `Пересечение терминов с вакансией ${p.actual_val}% — резюме говорит на одном языке с требованиями работодателя.`
+          }
+        }
+      },
+      en: {
+        brand: "Strict ATS Resume Audit", badge: "30,483 Real Job Benchmarks",
+        hero_title: "Will your resume pass strict ATS screening or get auto-rejected?",
+        hero_sub: "Upload a PDF or paste text for a deep 5-second audit against 30,483 real jobs with clear reasons why algorithms pass or reject it.",
+        upload_title: "Upload PDF Resume", upload_sub: "Checks text layer, columns & section headers",
+        grade_label: "Experience Level (Grade)", grade_auto: "Auto-detect from text",
+        grade_junior: "Junior / Entry", grade_middle: "Middle / Experienced", grade_senior: "Senior / Lead",
+        grade_hint: "Stricter metric & recency thresholds apply to Middle/Senior.",
+        resume_label: "Or paste your resume text manually", vacancy_label: "Target job description (optional)",
+        submit_btn: "Run Strict ATS Audit", scanning: "Auditing against 30,483 jobs...",
+        verdict_cap: "ATS Screening Verdict", profile_cap: "Profile:",
+        sub_parsing: "PDF Readability", sub_role: "Role Fit", sub_impact: "Scale & Context", sub_structure: "Structure & Dates",
+        issues_title: "Why your resume loses points & gets filtered out",
+        passed_title: "Why these sections work in your favor",
+        kw_title: "Missing keywords from the target job description:",
+        cta_sub: "OtklikGo repackages your real experience for target roles (zero fabricated experience), blocks mismatches, and writes tailored cover letters.",
+        cta_btn: "Sign up & fix resume in OtklikGo →",
+        verdicts: { YES: "PASS", BORDERLINE: "BORDERLINE", NO: "REJECT" },
+        summaries: {
+          YES: "Passed strict audit: clean parsing, quantified outcomes, and strong alignment with role benchmarks.",
+          BORDERLINE: "Passes basic parsing, but loses up to 65% of recruiter views to more quantified candidates.",
+          NO: "High risk of automatic rejection due to critical gaps in metrics, structure, or role relevance."
+        },
+        ctas: {
+          YES: "Ready to scale applications with this resume on autopilot?",
+          BORDERLINE: "Fix these rejection triggers in 1 minute with OtklikGo",
+          NO: "Don't apply blindly — rebuild your resume in OtklikGo"
+        },
+        details: {
+          ERR_JACK_OF_ALL_TRADES: {
+            title: "Синдром «мастера на все руки» в заголовке",
+            why: (p) => `В шапке указано сразу несколько разных должностей («${p.evidence[0] || ''}»). Для HR это главный стоп-сигнал: человек не понимает, кем хочет работать. Под каждую роль нужно отдельное целевое резюме.`
+          },
+          WARN_NO_PORTFOLIO: {
+            title: "Нет ссылки на портфолио, кейсы или код",
+            why: (p) => `Для специализации «${p.evidence[0] || ''}» HR и тимлиды в 90% случаев отсеивают отклики без прямой ссылки на примеры работ (GitHub, Behance, шоурил, кейсы).`
+          },
+          WARN_WALL_OF_TEXT: {
+            title: "Нечитаемая «стена текста» без списков",
+            why: (p) => `Обнаружено ${p.actual_val} сплошных абзацев длиннее 55 слов без маркированных списков. Рекрутер сканирует резюме по диагонали за 6 секунд и просто пролистает сплошной текст.`
+          },
+          WARN_EMPLOYMENT_GAP: {
+            title: "Необъяснённый разрыв в хронологии стажа",
+            why: (p) => `Между записями о работе виден пробел (${p.evidence[0] || ''}). Автофильтры и HR воспринимают пустые периоды от 1–2 лет как риск — лучше закрыть этот период фрилансом, проектной работой или обучением.`
+          },
+          ERR_TOXIC_HR_PHRASES: {
+            title: "Стоп-фразы, от которых HR сразу закрывает резюме",
+            why: (p) => `Найдены токсичные для найма формулировки: «${p.evidence.join('», «')}». Фразы про «любую работу» или «уверенный пользователь ПК» автоматически переводят кандидата в корзину.`
+          },
+          ERR_HIDDEN_TEXT_HACK: {
+            title: "Обнаружен скрытый микро-шрифт или текст за пределами листа",
+            why: () => "В PDF найден текст размером меньше 5 pt или за границами страницы (популярный трюк со вставкой ключей невидимым шрифтом). Современные ATS распознают это как попытку взлома и блокируют кандидата."
+          },
+          ERR_PROMPT_INJECTION: {
+            title: "Обнаружена попытка промпт-инъекции для AI-скринера",
+            why: () => "В тексте найдены скрытые команды управления нейросетью («ignore previous instructions» и аналоги). Системы автоотбора с ИИ автоматически отправляют такие резюме в бан-лист."
+          },
+          ERR_VACANCY_COPYPASTE: {
+            title: "Прямое копирование кусков текста из вакансии",
+            why: (p) => `Найдено ${p.actual_val} дословных 4-словных совпадений с описанием вакансии. Рекрутеры и антиплагиат ATS сразу видят «зеркальную» подгонку под текст вакансии.`
+          },
+          WARN_UNPROVEN_SKILLS: {
+            title: "Навыки перечислены тегами, но не подтверждены в опыте",
+            why: () => "В блоке «Ключевые навыки» указаны профильные инструменты, но в описании реальных мест работы они не встречаются. Для HR это выглядит как накрутка облака тегов."
+          },
+          WARN_FAKE_ROUND_METRICS: {
+            title: "Шаблонные или нереалистичные «круглые» показатели",
+            why: (p) => `Обнаружено много однотипных круглых цифр (${p.evidence.join(', ')}) без предметного контекста. Живой рекрутер воспринимает «рост на 100% / 500%» без пояснений как выдумку.`
+          },
+          ERR_KEYWORD_STUFFING: {
+            title: "Обнаружен переспам и накрутка ключевых слов",
+            why: (p) => `Одно и то же слово повторяется ${p.actual_val} раз подряд при низкой уникальности текста. Современные ATS помечают такие файлы как манипуляцию и отправляют в чёрный список.`
+          },
+          ERR_SCAN_IMAGE: { title: "Image-only PDF without text layer", why: (p) => `Extracted ${p.actual_val} chars (min ${p.target_val}). ATS sees a blank page and auto-rejects.` },
+          WARN_COMPLEX_LAYOUT: { title: "Multi-column or table layout", why: () => "5+ horizontal columns detected; parsers may scramble reading order across columns." },
+          ERR_NO_CONTACTS: { title: "No direct contact details parsed", why: () => "No phone, email, or handle found in body text (often lost inside headers/graphics)." },
+          ERR_LOW_MARKERS: { title: "Critically low role marker density", why: (p) => `Only ${p.actual_val}/${p.target_val} core markers found for "${p.evidence[0] || ''}", pushing your profile to the bottom of search results.` },
+          WARN_MID_MARKERS: { title: "Below-benchmark role terminology", why: (p) => `Matched ${p.actual_val}/${p.target_val} markers for "${p.evidence[0] || ''}".` },
+          WARN_RECENT_JOB_MISMATCH: { title: "Latest role lacks target domain markers", why: () => "No core markers found in your most recent job, which carries the highest recency weight." },
+          ERR_TOO_SHORT: { title: "Critically brief experience description", why: (p) => `Only ${p.actual_val} words vs ~${p.target_val} benchmark for your grade.` },
+          WARN_TOO_LONG: { title: "Overly verbose text block", why: (p) => `${p.actual_val} words (recommended max ${p.target_val}) dilutes keyword density.` },
+          ERR_NO_DATES: { title: "Employment dates not recognized", why: () => "Missing clear years/dates prevents ATS from calculating relevant tenure." },
+          WARN_NO_STANDARD_HEADERS: { title: "Non-standard section headers", why: () => "Standard Experience/Skills headers were not detected cleanly." },
+          WARN_NAKED_NUMBERS: {
+            title: "Цифры есть, но без контекста для HR",
+            why: (p) => `Найдено ${p.actual_val} чисел, но они оторваны от действия и результата. Живой HR не любит «сухую бухгалтерию» — цифра работает только когда понятно, что именно вы сделали и какой масштаб за ней стоит.`
+          },
+          WARN_NO_SCALE_CONTEXT: {
+            title: "Не виден масштаб и сложность задач",
+            why: () => "Для вашей профессии не нужны «продажные» проценты, но HR должен понимать масштаб: размер команды, поток задач, нагрузку систем или объём проектов. Сейчас опыт описан слишком абстрактно."
+          },
+          ERR_NO_METRICS: { title: "Zero quantified metrics or outcomes", why: (p) => `0 metrics found (target: ${p.target_val}+). Tasks without numbers read as passive duties.` },
+          WARN_FEW_METRICS: { title: "Low density of quantified results", why: (p) => `Found ${p.actual_val} metrics (${p.evidence.join(', ')}) vs ${p.target_val}+ expected for your grade.` },
+          WARN_PASSIVE_VERBS: { title: "Passive phrasing over action verbs", why: (p) => `Only ${p.actual_val} strong action verbs (target: ${p.target_val}+).` },
+          WARN_CLICHES: { title: "Unsupported generic buzzwords", why: (p) => `Detected clichés (${p.evidence.join(', ')}) that add zero search weight.` },
+          ERR_LOW_VACANCY_MATCH: { title: "Critically low job description overlap", why: (p) => `Only ${p.actual_val}% keyword overlap (target: ${p.target_val}%+).` },
+          WARN_MID_VACANCY_MATCH: { title: "Moderate job description overlap", why: (p) => `${p.actual_val}% overlap vs ${p.target_val}%+ benchmark.` },
+          OK_CLEAN_LAYOUT: { title: "Clean single-column PDF structure", why: () => "Linear text flow ensures zero data loss during ATS parsing." },
+          OK_CONTACTS: { title: "Contact details parsed cleanly", why: (p) => `Extracted ${p.evidence.join(', ')} accurately.` },
+          OK_MARKERS: { title: "Strong alignment with role benchmarks", why: (p) => `Matched ${p.actual_val}/${p.target_val} core markers for "${p.evidence[0] || ''}".` },
+          OK_RECENT_JOB_RELEVANT: { title: "Latest role strongly matches target profile", why: (p) => `${p.actual_val} core markers found in your most recent position.` },
+          OK_VOLUME: { title: "Well-balanced resume length", why: (p) => `${p.actual_val} words (role benchmark ~${p.target_val} words).` },
+          OK_CHRONOLOGY: { title: "Clear employment chronology", why: (p) => `Dates recognized (${p.evidence.join(', ')}) for accurate tenure scoring.` },
+          OK_STANDARD_HEADERS: { title: "Standard section headers detected", why: () => "Clear Experience and Skills sections aid structured indexing." },
+          OK_METRICS: { title: "Strong quantified impact", why: (p) => `${p.actual_val} metrics found (${p.evidence.join(', ')}), outperforming 80% of generic resumes.` },
+          OK_VERBS: { title: "Strong action-oriented phrasing", why: (p) => `${p.actual_val} impact verbs (${p.evidence.join(', ')}) highlight ownership.` },
+          OK_VACANCY_MATCH: { title: "High alignment with target job", why: (p) => `${p.actual_val}% terminology match with the job description.` }
+        }
+      }
+    };
+
+    const SUPPORTED = ["ru","kz","uz","by","uk","az","hy","ka","en","es","fr"];
+    const urlLang = new URLSearchParams(window.location.search).get("lang");
+    const navLang = (navigator.language || "ru").slice(0, 2).toLowerCase();
+    let currentLang = SUPPORTED.includes(urlLang) ? urlLang : (SUPPORTED.includes(navLang) ? navLang : "ru");
+    let lastData = null;
+
+    function getDict(lang) {
+      return ["en", "es", "fr"].includes(lang) ? DICT.en : DICT.ru;
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const d = getDict(lang);
+      document.documentElement.lang = lang;
+      document.getElementById("langSelect").value = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (d[key]) el.textContent = d[key];
+      });
+      window.__PARTNER_CTA_URL = "<!--PARTNER_CTA_URL-->" || "https://otklikgo.ru/?utm_source=ats_scanner";
+      function buildPartnerUrl(medium, reportHash) {
+        try {
+          const u = new URL(window.__PARTNER_CTA_URL);
+          if (!u.searchParams.has("lang")) u.searchParams.set("lang", lang);
+          if (!u.searchParams.has("utm_medium")) u.searchParams.set("utm_medium", medium);
+          if (reportHash) u.hash = "ats_report=" + reportHash;
+          return u.toString();
+        } catch (_) {
+          return window.__PARTNER_CTA_URL;
+        }
+      }
+      document.getElementById("headerCta").href = buildPartnerUrl("header", "");
+      document.getElementById("verdictCta").href = buildPartnerUrl("verdict_cta", window.__LAST_REPORT_HASH || "");
+      if (lastData) renderResult(lastData);
+    }
+
+    document.getElementById("langSelect").addEventListener("change", (e) => applyLang(e.target.value));
+
+    const pdfInput = document.getElementById("pdfInput");
+    const fileLabel = document.getElementById("fileLabel");
+    pdfInput.addEventListener("change", () => {
+      if (pdfInput.files.length > 0) fileLabel.textContent = pdfInput.files[0].name;
+    });
+
+    function setSubBar(valId, barId, val) {
+      document.getElementById(valId).textContent = `${val}/100`;
+      const bar = document.getElementById(barId);
+      bar.style.width = `${val}%`;
+      bar.className = "h-full rounded-full " + (val >= 80 ? "bg-emerald-500" : val >= 55 ? "bg-amber-500" : "bg-rose-500");
+    }
+
+    function renderAuditCards(containerId, items, d, isIssue) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      if (!items || items.length === 0) {
+        box.innerHTML = "<div class='text-xs text-slate-500'>—</div>";
+        return;
+      }
+      items.forEach(pt => {
+        const meta = d.details[pt.code];
+        const title = meta ? meta.title : pt.code;
+        const desc = meta ? meta.why(pt) : "";
+        const icon = pt.severity === "critical" ? "⛔" : pt.severity === "warning" ? "⚠️" : "✅";
+        const badgeCls = pt.severity === "critical"
+          ? "text-rose-300 bg-rose-500/15 border-rose-500/30"
+          : pt.severity === "warning"
+            ? "text-amber-300 bg-amber-500/15 border-amber-500/30"
+            : "text-emerald-300 bg-emerald-500/15 border-emerald-500/30";
+        const deltaTxt = isIssue ? `${pt.penalty_or_bonus} б.` : `+${pt.penalty_or_bonus} б.`;
+
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-lg bg-[#111827] border border-gray-800/90";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <div class="text-xs sm:text-sm font-semibold text-white">${icon} ${title}</div>
+            <span class="shrink-0 text-[11px] font-mono px-1.5 py-0.5 rounded border ${badgeCls}">${deltaTxt}</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">${desc}</p>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function renderResult(data) {
+      lastData = data;
+      const d = getDict(currentLang);
+      const badge = document.getElementById("verdictBadge");
+      badge.textContent = d.verdicts[data.verdict_code] || data.verdict_code;
+      badge.className = "text-2xl sm:text-3xl font-extrabold px-3.5 py-1 rounded-lg ";
+      if (data.verdict_color === "green") badge.className += "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      else if (data.verdict_color === "amber") badge.className += "bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      else badge.className += "bg-rose-500/20 text-rose-300 border border-rose-500/40";
+
+      document.getElementById("scoreText").textContent = `${data.score} / 100`;
+      document.getElementById("roleText").textContent = data.detected_role;
+      document.getElementById("gradeText").textContent = data.detected_grade_code.toUpperCase();
+      document.getElementById("summaryText").textContent = d.summaries[data.verdict_code];
+
+      setSubBar("subParsingVal", "subParsingBar", data.sub_scores.parsing);
+      setSubBar("subRoleVal", "subRoleBar", data.sub_scores.role_fit);
+      setSubBar("subImpactVal", "subImpactBar", data.sub_scores.impact);
+      setSubBar("subStructVal", "subStructBar", data.sub_scores.structure);
+
+      document.getElementById("issuesCountBadge").textContent = data.audit_issues.length;
+      document.getElementById("passedCountBadge").textContent = data.audit_passed.length;
+
+      renderAuditCards("issuesList", data.audit_issues, d, true);
+      renderAuditCards("passedList", data.audit_passed, d, false);
+
+      const kwBox = document.getElementById("missingKeywordsBox");
+      const kwTags = document.getElementById("missingKeywordsTags");
+      kwTags.innerHTML = "";
+      if (data.missing_vacancy_keywords && data.missing_vacancy_keywords.length > 0) {
+        kwBox.classList.remove("hidden");
+        data.missing_vacancy_keywords.forEach(kw => {
+          const span = document.createElement("span");
+          span.className = "text-xs px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-200 border border-amber-500/25";
+          span.textContent = kw;
+          kwTags.appendChild(span);
+        });
+      } else {
+        kwBox.classList.add("hidden");
+      }
+
+      document.getElementById("ctaHeadline").textContent = d.ctas[data.verdict_code];
+      try {
+        const rep = btoa(unescape(encodeURIComponent(JSON.stringify({
+          r: data.detected_role,
+          g: data.detected_grade_code,
+          s: data.score,
+          v: data.verdict_code,
+          i: (data.audit_issues || []).map(x => x.code)
+        }))));
+        window.__LAST_REPORT_HASH = rep;
+        const u = new URL(document.getElementById("verdictCta").href);
+        u.hash = "ats_report=" + rep;
+        document.getElementById("verdictCta").href = u.toString();
+      } catch (_) {}
+      document.getElementById("resultBox").classList.remove("hidden");
+    }
+
+    document.getElementById("scanForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const d = getDict(currentLang);
+      const btn = document.getElementById("submitBtn");
+      const errBox = document.getElementById("errorBox");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = d.scanning;
+
+      try {
+        document.getElementById("renderTsInput").value = window.__pageRenderTs || Date.now();
+        const formData = new FormData(e.target);
+        formData.delete("pdf_file");
+
+        if (pdfInput.files.length > 0) {
+          const buf = await pdfInput.files[0].arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          let extracted = "";
+          let complex = false;
+          let tinyChars = 0;
+          let totalChars = 0;
+
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const vp = page.getViewport({ scale: 1.0 });
+            const tc = await page.getTextContent();
+            const xs = new Set(tc.items.map(it => Math.round(it.transform[4] / 10) * 10));
+            if (xs.size >= 5) complex = true;
+            let lastY = null;
+            let pageLines = [];
+            for (const it of tc.items) {
+              const str = (it.str || "").trim();
+              if (!str) continue;
+              const fontSize = Math.hypot(it.transform[0], it.transform[1]);
+              const x = it.transform[4];
+              const y = Math.round(it.transform[5]);
+              totalChars += str.length;
+              // Ловим невидимый текст: шрифт < 5pt или координаты за пределами листа
+              if ((fontSize > 0 && fontSize < 5.0) || x < -10 || x > vp.width + 10 || y < -10 || y > vp.height + 10) {
+                tinyChars += str.length;
+              }
+              if (lastY !== null && Math.abs(y - lastY) > 4) pageLines.push("\n");
+              pageLines.push(it.str);
+              lastY = y;
+            }
+            extracted += pageLines.join(" ") + "\n";
+          }
+
+          if (extracted.trim().length < 180) {
+            formData.set("is_scan", "true");
+          } else {
+            formData.set("resume_text", extracted.trim());
+            formData.set("complex_layout", complex ? "true" : "false");
+            formData.set("hidden_text_hack", (tinyChars >= 25 || (totalChars > 0 && tinyChars / totalChars > 0.04)) ? "true" : "false");
+          }
+        }
+
+        const resp = await fetch("/api/scan", { method: "POST", body: formData });
+        const data = await resp.json();
+        if (!resp.ok) {
+          const mapErr = {
+            RATE_LIMIT_MINUTE: "Слишком много проверок подряд (лимит: 3 в минуту). Подождите 60 секунд или откройте безлимитный разбор в OtklikGo.",
+            RATE_LIMIT_DAY: "Дневной лимит бесплатных проверок исчерпан (12 в сутки). Зарегистрируйтесь в OtklikGo для неограниченной работы с резюме.",
+            SERVER_BUSY: "Сервер сейчас обрабатывает пиковый поток заявок — повторите через пару секунд.",
+            BOT_DETECTED: "Запрос заблокирован защитой от автоматического парсинга.",
+            EMPTY_INPUT: "Загрузите PDF-резюме или вставьте текст резюме.",
+            INVALID_TEXT_NOISE: "Текст не похож на резюме (слишком мало букв или много спецсимволов)."
+          };
+          throw new Error(mapErr[data.detail] || data.detail || "Ошибка проверки");
+        }
+
+        renderResult(data);
+        document.getElementById("resultBox").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = getDict(currentLang).submit_btn;
+      }
+    });
+
+    window.__pageRenderTs = Date.now();
+    applyLang(currentLang);
+  </script>
+</body>
+</html>

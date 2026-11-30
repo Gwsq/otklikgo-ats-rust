@@ -1,0 +1,4 @@
+/target
+/data/partner_config.json
+.DS_Store
+*.log
