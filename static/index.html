@@ -364,6 +364,26 @@
             title: "Сильные глаголы результата",
             why: (p) => `Использовано ${p.actual_val} глаголов действия (${p.evidence.join(', ')}), которые чётко фиксируют вашу зону ответственности и итог.`
           },
+          ERR_MISSING_MUST_HAVE: {
+            title: "Не хватает обязательных навыков роли",
+            why: (p) => `Подтверждено ${p.actual_val} из ${p.target_val} ключевых требований. Добавьте только те навыки из списка, которыми действительно владеете: ${p.evidence.join(', ')}.`
+          },
+          OK_MUST_HAVE: {
+            title: "Обязательные навыки подтверждены",
+            why: (p) => `Подтверждено ${p.actual_val} обязательных навыков роли: ${p.evidence.join(', ')}.`
+          },
+          OK_DOMAIN_SIGNALS: {
+            title: "Есть профильные процессы и артефакты",
+            why: (p) => `В опыте найдены характерные для роли сигналы: ${p.evidence.join(', ')}.`
+          },
+          WARN_NO_DOMAIN_SIGNALS: {
+            title: "Не найдены профильные процессы",
+            why: (p) => `В резюме пока не обнаружены характерные для роли «${p.evidence[0] || ''}» процессы или рабочие артефакты.`
+          },
+          WARN_ROLE_RED_FLAG: {
+            title: "Последний опыт слабо соответствует роли",
+            why: (p) => `В описании последнего места работы найдены нерелевантные для этой специализации формулировки: ${p.evidence.join(', ')}.`
+          },
           OK_VACANCY_MATCH: {
             title: "Высокая релевантность целевой вакансии",
             why: (p) => `Пересечение терминов с вакансией ${p.actual_val}% — резюме говорит на одном языке с требованиями работодателя.`
@@ -476,6 +496,26 @@
           OK_STANDARD_HEADERS: { title: "Standard section headers detected", why: () => "Clear Experience and Skills sections aid structured indexing." },
           OK_METRICS: { title: "Strong quantified impact", why: (p) => `${p.actual_val} metrics found (${p.evidence.join(', ')}), outperforming 80% of generic resumes.` },
           OK_VERBS: { title: "Strong action-oriented phrasing", why: (p) => `${p.actual_val} impact verbs (${p.evidence.join(', ')}) highlight ownership.` },
+          ERR_MISSING_MUST_HAVE: {
+            title: "Missing role-critical skills",
+            why: (p) => `${p.actual_val} of ${p.target_val} required skills were found. Add only skills you can substantiate: ${p.evidence.join(', ')}.`
+          },
+          OK_MUST_HAVE: {
+            title: "Role-critical skills confirmed",
+            why: (p) => `Confirmed ${p.actual_val} required skills: ${p.evidence.join(', ')}.`
+          },
+          OK_DOMAIN_SIGNALS: {
+            title: "Relevant domain experience found",
+            why: (p) => `The experience section includes role-specific processes and artifacts: ${p.evidence.join(', ')}.`
+          },
+          WARN_NO_DOMAIN_SIGNALS: {
+            title: "No role-specific processes found",
+            why: (p) => `The resume does not yet show processes or work artifacts typical for ${p.evidence[0] || 'this role'}.`
+          },
+          WARN_ROLE_RED_FLAG: {
+            title: "Recent experience may not fit the role",
+            why: (p) => `The most recent job description contains phrases unrelated to this specialization: ${p.evidence.join(', ')}.`
+          },
           OK_VACANCY_MATCH: { title: "High alignment with target job", why: (p) => `${p.actual_val}% terminology match with the job description.` }
         }
       }

@@ -620,6 +620,18 @@ fn detect_role(sections: &ResumeSections, full_stems: &HashSet<String>, ru: &Ste
             }
         }
 
+        for skill in &cfg.must_have_skills {
+            if phrase_matches(skill, &sections.header, &header_stems, ru, en, es, fr) {
+                score += 14;
+            } else if phrase_matches(skill, &sections.recent_job, &recent_stems, ru, en, es, fr) {
+                score += 10;
+            } else if phrase_matches(skill, &sections.skills_block, &skills_stems, ru, en, es, fr) {
+                score += 7;
+            } else if phrase_matches(skill, &sections.full_low, full_stems, ru, en, es, fr) {
+                score += 2;
+            }
+        }
+
         for sig in &cfg.domain_signals {
             if sig.chars().count() < 3 {
                 continue;
@@ -630,6 +642,16 @@ fn detect_role(sections: &ResumeSections, full_stems: &HashSet<String>, ru: &Ste
                 score += 9;
             } else if phrase_matches(sig, &sections.full_low, full_stems, ru, en, es, fr) {
                 score += 4;
+            }
+        }
+
+        for flag in &cfg.role_red_flags {
+            if phrase_matches(flag, &sections.header, &header_stems, ru, en, es, fr) {
+                score -= 24;
+            } else if phrase_matches(flag, &sections.recent_job, &recent_stems, ru, en, es, fr) {
+                score -= 16;
+            } else if phrase_matches(flag, &sections.skills_block, &skills_stems, ru, en, es, fr) {
+                score -= 5;
             }
         }
 
@@ -944,7 +966,7 @@ fn analyze(resume_text: &str, vacancy_text: &str, req_grade: &str, is_scan: bool
             let rf_found: Vec<String> = role_cfg
                 .role_red_flags
                 .iter()
-                .filter(|rf| sections.full_low.contains(&rf.to_lowercase().replace('ё', "е")))
+                .filter(|rf| sections.recent_job.contains(&rf.to_lowercase().replace('ё', "е")))
                 .take(3)
                 .cloned()
                 .collect();
