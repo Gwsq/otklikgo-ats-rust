@@ -149,6 +149,12 @@ struct RoleBenchmark {
     total_real_vacancies: usize,
     detect_keywords: Vec<String>,
     expected_markers: Vec<String>,
+    #[serde(default)]
+    must_have_skills: Vec<String>,
+    #[serde(default)]
+    domain_signals: Vec<String>,
+    #[serde(default)]
+    role_red_flags: Vec<String>,
     weak_cliches: Vec<String>,
     grades: HashMap<String, GradeProfile>,
 }
@@ -614,6 +620,19 @@ fn detect_role(sections: &ResumeSections, full_stems: &HashSet<String>, ru: &Ste
             }
         }
 
+        for sig in &cfg.domain_signals {
+            if sig.chars().count() < 3 {
+                continue;
+            }
+            if phrase_matches(sig, &sections.header, &header_stems, ru, en, es, fr) {
+                score += 16;
+            } else if phrase_matches(sig, &sections.recent_job, &recent_stems, ru, en, es, fr) {
+                score += 9;
+            } else if phrase_matches(sig, &sections.full_low, full_stems, ru, en, es, fr) {
+                score += 4;
+            }
+        }
+
         if score > best_score {
             best_score = score;
             best_role = Some(cfg);
@@ -851,6 +870,97 @@ fn analyze(resume_text: &str, vacancy_text: &str, req_grade: &str, is_scan: bool
         .iter()
         .filter(|s| phrase_matches(s, &sections.recent_job, &recent_stems, &ru, &en, &es, &fr))
         .count();
+
+    if !sections.is_non_russian && !role_cfg.accept_incomplete_resumes {
+        if !role_cfg.must_have_skills.is_empty() {
+            let must_matched: Vec<String> = role_cfg
+                .must_have_skills
+                .iter()
+                .filter(|m| phrase_matches(m, &sections.full_low, &full_stems, &ru, &en, &es, &fr))
+                .cloned()
+                .collect();
+            let req_must = role_cfg.must_have_skills.len().min(3);
+            if must_matched.len() < req_must {
+                let missing_must: Vec<String> = role_cfg
+                    .must_have_skills
+                    .iter()
+                    .filter(|m| !phrase_matches(m, &sections.full_low, &full_stems, &ru, &en, &es, &fr))
+                    .take(3)
+                    .cloned()
+                    .collect();
+                role_fit_score -= 24;
+                audit_issues.push(AuditPoint {
+                    code: "ERR_MISSING_MUST_HAVE",
+                    severity: "critical",
+                    penalty_or_bonus: -14,
+                    evidence: missing_must,
+                    actual_val: must_matched.len(),
+                    target_val: req_must,
+                });
+            } else {
+                let actual_must = must_matched.len();
+                audit_passed.push(AuditPoint {
+                    code: "OK_MUST_HAVE",
+                    severity: "good",
+                    penalty_or_bonus: 10,
+                    evidence: must_matched.into_iter().take(4).collect(),
+                    actual_val: actual_must,
+                    target_val: req_must,
+                });
+            }
+        }
+
+        if !role_cfg.domain_signals.is_empty() {
+            let sig_matched: Vec<String> = role_cfg
+                .domain_signals
+                .iter()
+                .filter(|s| phrase_matches(s, &sections.full_low, &full_stems, &ru, &en, &es, &fr))
+                .cloned()
+                .collect();
+            if sig_matched.len() >= 3 {
+                role_fit_score += 8;
+                audit_passed.push(AuditPoint {
+                    code: "OK_DOMAIN_SIGNALS",
+                    severity: "good",
+                    penalty_or_bonus: 8,
+                    evidence: sig_matched.into_iter().take(4).collect(),
+                    actual_val: 1,
+                    target_val: 1,
+                });
+            } else if sig_matched.is_empty() {
+                role_fit_score -= 14;
+                audit_issues.push(AuditPoint {
+                    code: "WARN_NO_DOMAIN_SIGNALS",
+                    severity: "warning",
+                    penalty_or_bonus: -8,
+                    evidence: vec![role_cfg.role_name.clone()],
+                    actual_val: 0,
+                    target_val: 2,
+                });
+            }
+        }
+
+        if !role_cfg.role_red_flags.is_empty() {
+            let rf_found: Vec<String> = role_cfg
+                .role_red_flags
+                .iter()
+                .filter(|rf| sections.full_low.contains(&rf.to_lowercase().replace('ё', "е")))
+                .take(3)
+                .cloned()
+                .collect();
+            if !rf_found.is_empty() {
+                role_fit_score -= 14;
+                audit_issues.push(AuditPoint {
+                    code: "WARN_ROLE_RED_FLAG",
+                    severity: "warning",
+                    penalty_or_bonus: -8,
+                    evidence: rf_found,
+                    actual_val: 0,
+                    target_val: 0,
+                });
+            }
+        }
+    }
 
     if !sections.is_non_russian {
         if matched_cnt < 3 {
